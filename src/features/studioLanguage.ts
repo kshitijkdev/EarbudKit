@@ -22,6 +22,7 @@ const translations: Record<string, string[]> = {
   'Last seen': ['Última ubicación', 'पिछला स्थान'],
   'Device passport and backup': ['Ficha del dispositivo y copia', 'डिवाइस विवरण और बैकअप'],
   Timeline: ['Historial', 'इतिहास'],
+  'Listening journal': ['Diario de escucha', 'सुनने की डायरी'],
   'Earphone batteries': ['Baterías de auriculares', 'ईयरबड की बैटरी'],
   Diagnostics: ['Diagnóstico', 'जाँच'],
   'Reset layout': ['Restablecer diseño', 'मूल लेआउट'],

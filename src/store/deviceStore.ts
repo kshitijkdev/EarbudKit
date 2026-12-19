@@ -29,6 +29,7 @@ export interface TrackedDevice {
   pairSound?: number[];
   chargeMinutes?: number;
   chargeReminder?: boolean;
+  trials?: import('../features/fitSummary').Trial[];
   earNotes?: import('../features/EarTests').EarNotes;
   passport?: string;
   historyEnabled?: boolean;
@@ -124,6 +125,7 @@ export const useDeviceStore = create<DeviceState>()(
           pairSound: existing?.pairSound,
           chargeMinutes: existing?.chargeMinutes,
           chargeReminder: existing?.chargeReminder,
+          trials: existing?.trials,
           earNotes: existing?.earNotes,
           passport: existing?.passport,
           historyEnabled: existing?.historyEnabled,

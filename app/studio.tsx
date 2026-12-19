@@ -1,3 +1,4 @@
+import { FitJournal } from '../src/features/FitJournal';
 import { Buds } from '../src/features/Buds';
 import { useStudioLanguage } from '../src/features/studioLanguage';
 import { Library } from '../src/features/Library';
@@ -141,6 +142,7 @@ export default function Studio() {
         ))}
         {!d && label(t('Add a device in Devices to see its history.'))}
         <Dashboard>
+          {d && card('Listening journal', <FitJournal key={key} address={key} />)}
           {d &&
             card(
               'Earphone batteries',

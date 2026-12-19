@@ -8,6 +8,7 @@ Tap **Earphone Studio** on Home, or open Settings → Device Studio. Track a pai
 
 | Feature | What to expect |
 |---|---|
+| Listening journal | Manually log minutes, left and right tip sizes, comfort, seal and notes. Compare average scores across the latest 100 entries per pair. Entries count toward the day you log them and are separate from Bluetooth connection time. |
 | Earphone batteries | Read the bonded device's standard BLE Battery Service on demand. Plain English component descriptions can identify the left bud, right bud or case. Tap a feed to correct the label. The mapping expires with the snapshot after five minutes. A dash means no unique reading. |
 | Uneven charge | A difference of at least 15 percentage points prompts a contact check. Unequal use can also cause a difference. |
 | Seal and balance | Compare low-frequency sound with different tips. Save a preferred size per side. The balance control attenuates one channel during the test. Use Android accessibility for general media balance. |
