@@ -1,9 +1,12 @@
+import { useEffect } from 'react';
+import { observeDevices } from '../src/features/history';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, useTheme } from '../src/theme';
 
 function RootLayoutInner() {
+  useEffect(observeDevices, []);
   const { theme } = useTheme();
 
   return (

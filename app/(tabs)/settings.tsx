@@ -533,6 +533,20 @@ export default function SettingsScreen() {
             {/* Dedicated Stats Navigation Row */}
             <TouchableOpacity
               style={styles.navRow}
+              onPress={() => router.push('/studio')}
+              activeOpacity={0.7}
+            >
+              <View style={styles.navRowLeft}>
+                <Ionicons name="options-outline" size={18} color={colors.primary} />
+                <Text numberOfLines={1} style={[styles.rowTitle, { color: colors.onSurface }]}>
+                  Device Studio
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={colors.onSurfaceVariant} />
+            </TouchableOpacity>
+            {/* Dedicated Stats Navigation Row */}
+            <TouchableOpacity
+              style={styles.navRow}
               onPress={() => router.push('/stats')}
               activeOpacity={0.7}
             >
