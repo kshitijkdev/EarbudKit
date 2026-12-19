@@ -79,3 +79,5 @@ rootProject.children.each { child ->
     }
   }
 }
+
+include ':wear'

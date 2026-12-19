@@ -19,4 +19,4 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: cd android && bash gradlew assembleDebug
+      - run: cd android && bash gradlew :app:assembleDebug :wear:assembleDebug -PreactNativeArchitectures=arm64-v8a

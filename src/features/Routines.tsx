@@ -13,10 +13,10 @@ type State={rules:Rule[];log:{device:string;message:string}[]};
 export const useRules=create<State>()(persist(()=>({rules:[] as Rule[],log:[] as State['log']}),{
  name:'studio-rules',version:1,storage:createJSONStorage(()=>AsyncStorage)
 }));
-function describe(r:Rule){
+export function describe(r:Rule){
  return (r.weekend?'Weekends':'Daily')+' · '+r.start+':00 to '+r.end+':00 · '+r.eq+' · '+r.volume+'%'+(r.minutes?' · '+r.minutes+' min':'');
 }
-function run(r:Rule){
+export function run(r:Rule){
  const at=Date.now();
  useRules.setState(s=>({rules:s.rules.map(item=>item.id===r.id?{...item,last:at}:item)}));
  const volume=setMediaVolume(r.volume);
@@ -62,6 +62,7 @@ export function Routines({device,online}:{device:string;online:boolean}){
    {text(eligible.length+' matches now'+(eligible.length>1?' · priority conflict':'')+(first?' · Would run '+describe(first):' · No action'))}
    {rules.filter(r=>r.device===device).map(r=><View key={r.id}>
     {text(describe(r))}
+    <Text selectable style={{color:c.onSurfaceVariant}}>Tasker URI · earbudkit:///scene?id={r.id}</Text>
     <View style={row}>
      {button(r.enabled?'Disable':'Enable',()=>put(rules.map(v=>v===r?{...v,enabled:!r.enabled}:v)))}
      {button('Make first',()=>put([r,...rules.filter(v=>v!==r)]))}
