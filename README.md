@@ -12,7 +12,7 @@ An Android-first companion app for Bluetooth audio devices that have no official
   ```
   The built APK will be located at `android/app/build/outputs/apk/release/app-release.apk`.
 - **Release Signing**:
-  To sign with your production keystore, copy `android/keystore.properties.example` to `android/keystore.properties` and fill in your keystore credentials. When `keystore.properties` is absent, Gradle automatically falls back to signing release builds with the debug keystore for development and CI testing.
+  To sign with your production keystore, copy `android/keystore.properties.example` to `android/keystore.properties` and fill in your keystore credentials. Without keystore properties the release APK is unsigned. Use assembleDebug for development.
 
 ---
 
@@ -59,7 +59,7 @@ EarbudKit features the Apple Music-inspired **Soft Studio** design language: cle
 ### 1. Sound Personalization (Acoustic Calibration & Auto-EQ)
 - **Medical Disclaimer**: Clearly labeled as an acoustic personalization tool, not a diagnostic medical test. Includes a pre-test safety advisory reminding users to check ambient noise and starting volume.
 - **Pure Tone Generator**: Native 16-bit PCM mono sine tone generator in Kotlin playing across 6 octave frequencies (250 Hz, 500 Hz, 1000 Hz, 2000 Hz, 4000 Hz, 8000 Hz) with 40ms attack/release envelopes to eliminate acoustic pops.
-- **Volume Guardrails**: Tone output is hard-capped to a safe maximum level (max 45 dB) to protect hearing during calibration.
+- **Volume Guardrails**: The generator limits digital amplitude. Actual sound pressure depends on the device and volume setting.
 - **Safe Equalizer Compensation Curve**: Normalizes user hearing thresholds against baseline calibration and maps them to a safe 5-band gain curve clamped between -6 dB and +8 dB on hardware equalizer bands (60 Hz, 230 Hz, 910 Hz, 3.6 kHz, 14 kHz).
 - **1-Tap Reset to Flat**: Dedicated control to delete calibration data and revert the Android hardware Equalizer back to 0 dB flat preset instantly.
 

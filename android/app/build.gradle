@@ -112,15 +112,13 @@ android {
             if (keystorePropertiesFile.exists()) {
                 def keystoreProperties = new Properties()
                 keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
-                storeFile file(keystoreProperties['storeFile'] ?: 'debug.keystore')
-                storePassword keystoreProperties['storePassword'] ?: 'android'
-                keyAlias keystoreProperties['keyAlias'] ?: 'androiddebugkey'
-                keyPassword keystoreProperties['keyPassword'] ?: 'android'
-            } else {
-                storeFile file('debug.keystore')
-                storePassword 'android'
-                keyAlias 'androiddebugkey'
-                keyPassword 'android'
+                ['storeFile','storePassword','keyAlias','keyPassword'].each { key ->
+                    if (!keystoreProperties[key]?.trim()) throw new GradleException("Missing signing property " + key)
+                }
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
             }
         }
     }
@@ -129,7 +127,7 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            signingConfig signingConfigs.release
+            if (signingConfigs.release.storeFile != null) signingConfig signingConfigs.release
             debuggable false
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'
             shrinkResources enableShrinkResources.toBoolean()

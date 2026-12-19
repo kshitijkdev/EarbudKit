@@ -1376,7 +1376,7 @@ export default function ToolsScreen() {
                 { color: colors.onSurfaceVariant, fontFamily: fonts.label },
               ]}
             >
-              Not a diagnostic medical test. Audio intensity capped safely at 45 dB.
+              Not a diagnostic medical test. Start at low volume. Actual sound pressure is unknown.
             </Text>
           </View>
         </View>
