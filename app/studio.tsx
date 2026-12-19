@@ -12,7 +12,7 @@ import { useDeviceStore } from '../src/store/deviceStore';
 import { useStatsStore, formatDuration } from '../src/store/statsStore';
 import * as native from '../modules/earbud-native';
 import { clearHistory, history } from '../src/features/history';
-import { estimate } from '../src/features/estimate';
+import { estimate,trends } from '../src/features/estimate';
 
 export default function Studio(){
   const {theme:{colors:c}} = useTheme();
@@ -21,15 +21,17 @@ export default function Studio(){
   const [selected,select] = useState('');
   const d = devices[selected] ?? devices[active ?? ''] ?? Object.values(devices)[0];
   const key = d?.address ?? '';
-  const patch = (changes:Partial<typeof d>)=>useDeviceStore.setState(s=>({trackedDevices:{...s.trackedDevices,[key]:{...d,...changes}}}));
+  const patch = (changes:Partial<typeof d>)=>useDeviceStore.setState(s=>({trackedDevices:{...s.trackedDevices,[key]:{...s.trackedDevices[key],...changes}}}));
   const stats = useStatsStore(s=>s.stats[key]);
-  const [,refresh] = useState(0);
+  const [tick,refresh] = useState(0);
+  React.useEffect(()=>{const timer=setInterval(()=>refresh(n=>n+1),60000);return ()=>clearInterval(timer)},[]);
   const [expandedLibrary,openLibrary]=useState(false);
   const [expanded,toggle] = useState(false);
   const now = Date.now();
   const rows = React.useMemo(()=>{
     try {return history(key)} catch {return null}
-  },[key,d,now]);
+  },[key,d,tick]);
+  const typical=rows && trends(rows);
   const prediction = d?.isConnected && rows && estimate(rows,now);
   const year = new Date().getFullYear();
   const daily = stats?.dailySeconds ?? {};
@@ -59,14 +61,21 @@ export default function Studio(){
       {button('Back',()=>router.canGoBack()?router.back():router.replace('/'))}
       <Text style={{fontSize:32,fontWeight:'800',color:c.onSurface}}>Device Studio</Text>
       {Object.values(devices).map(item=><View key={item.address}>{button((item===d?'✓  ':'')+(item.nickname||item.name)+(item.isConnected?' · Online':' · Offline'),()=>select(item.address))}</View>)}
+      {!d && label('Add a device in Devices to see its history.')}
       <Dashboard>
       {card('Audio tests and sounds',<AudioPanel/>)}
-      {!d && label('Add a device in Devices to see its history.')}
+
 
         {d && card('Battery outlook',<>
           {label(d.isConnected && d.batteryLevel!=null?d.batteryLevel+'% reported':'No live reading')}
           {prediction ? label('About '+formatDuration(prediction.minutes*60)+' remaining at '+prediction.rate.toFixed(1)+'% per hour · '+prediction.confidence+' confidence') : label('Estimates need two recent drops over at least 30 minutes. Charging resets the estimate.')}
           <View style={{flexDirection:'row',gap:3,alignItems:'flex-end'}}>{rows?.filter(r=>r.level!=null).slice(-30).map((r,i)=>bar(r.level!/100,i))}</View>
+          {typical&&label('Typical full charge · '+formatDuration(typical.fullMinutes*60)+' based on '+typical.sessions+' past discharge periods')}
+          {prediction&&typical&&prediction.rate>typical.rate*1.5&&label('Drain is over 50% above your typical rate.')}
+          {button('Charge and drain alerts · '+(d.chargeReminder?'On':'Off'),async()=>{
+            if(!d.chargeReminder && !await native.requestNotificationPermission()) return Alert.alert('Allow notifications first');
+            patch({chargeReminder:!d.chargeReminder});
+          })}
           {label('Last 30 battery changes · oldest first')}
         </>)}
         {d && card('Connection recap',<>
@@ -83,6 +92,11 @@ export default function Studio(){
           </View>
           <View style={{flexDirection:'row',gap:6,alignItems:'flex-end'}}>{days.map((v,i)=>bar(v/Math.max(1,...days),i))}</View>
           {label('Seven days ending today · completed sessions')}
+          {button('Connection break reminder · '+(d.breakMinutes?d.breakMinutes+' min':'Off'),async()=>{
+            const next=((d.breakMinutes??0)+30)%120;
+            if(next && !await native.requestNotificationPermission()) return Alert.alert('Allow notifications first');
+            patch({breakMinutes:next});
+          })}
           {button('Share recap',()=>Share.share({message:recap}))}
         </>)}
         {d && card('Sound library',expandedLibrary?<><Library key={key} address={key}/>{button('Close library',()=>openLibrary(false))}</>:button('Browse and share presets',()=>openLibrary(true)))}

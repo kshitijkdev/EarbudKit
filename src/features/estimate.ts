@@ -20,3 +20,24 @@ export function estimate(rows: Reading[], now: number) {
   const rate = (start.level! - end.level!) / hours;
   return { rate, minutes: Math.round(60 * end.level! / rate), confidence: drops >= 5 && hours >= 2 ? 'Higher' : 'Limited' };
 }
+
+export function trends(rows:Reading[]){
+ const rates:number[]=[];
+ let run:Reading[]=[];
+ const finish=()=>{
+   if(!run.length)return;
+   const result=estimate(run,run[run.length-1].at);
+   if(result)rates.push(result.rate);
+   run=[];
+ };
+ for(const r of rows){
+   const prev=run[run.length-1];
+   if(r.kind!=='battery'||r.level==null){finish();continue}
+   if(prev && (r.level>prev.level! || r.at-prev.at>3600000))finish();
+   run.push(r);
+ }
+ const sorted=rates.slice(-10).sort((a,b)=>a-b);
+ if(sorted.length<3)return;
+ const rate=sorted[Math.floor(sorted.length/2)];
+ return {rate,fullMinutes:Math.round(6000/rate),sessions:sorted.length};
+}
