@@ -1,3 +1,4 @@
+import {Buds} from '../src/features/Buds';
 import { useStudioLanguage } from '../src/features/studioLanguage';
 import { Library } from '../src/features/Library';
 import { Routines } from '../src/features/Routines';
@@ -140,6 +141,7 @@ export default function Studio() {
         ))}
         {!d && label(t('Add a device in Devices to see its history.'))}
         <Dashboard>
+          {d && card('Earphone batteries',<Buds key={key+String(d.isConnected)} address={key} connected={d.isConnected}/>)}
           {card('Audio tests and sounds', <AudioPanel connected={!!d?.isConnected} />)}
 
           {d &&

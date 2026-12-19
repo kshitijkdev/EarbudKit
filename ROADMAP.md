@@ -22,3 +22,10 @@ Each increment gets its own commit and branch push. Keep telemetry local. Verify
 - Collect hardware reports before publishing compatibility claims. Verify battery reporting, on-device EQ, permission denial, notifications, radar, widget behavior and watch controls.
 - Extend the phone snapshot widget with transport controls and add phone-to-watch synchronization. Full app localization, drag reordering, trusted-place alerts, listening goals and richer per-app playback analytics remain open.
 - Keep firmware changes, ANC, per-bud telemetry and proprietary controls out of universal compatibility claims.
+
+## Earphone specialization
+
+15. Illustrated component dashboard, BLE battery reads and imbalance checks.
+16. Routed stereo locator, fit comparisons, balance and gaming delay checks.
+17. Per-pair sound profiles, discharge history and charging guidance.
+18. Manufacturer control handoff, offline Android verification and support notes.

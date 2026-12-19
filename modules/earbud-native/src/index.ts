@@ -769,3 +769,7 @@ export function studioAudio(mode:string):boolean {
 }
 
 export function publishWidget(summary:string){NativeModule?.publishWidget?.(summary)}
+
+export async function budBatteries(address:string):Promise<{label:string;percent:number}[]> {
+  return await NativeModule?.budBatteries?.(address) ?? [];
+}

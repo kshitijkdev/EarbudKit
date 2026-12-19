@@ -671,6 +671,9 @@ export default function HomeScreen() {
           </ScrollView>
         </View>
 
+        <TouchableOpacity accessibilityRole="button" onPress={()=>router.push('/studio')} style={{backgroundColor:colors.surfaceContainer,borderRadius:20,minHeight:56,justifyContent:'center',paddingHorizontal:18}}>
+          <Text numberOfLines={1} style={{color:colors.onSurface,fontSize:17,fontWeight:'700'}}>Earphone Studio  ›</Text>
+        </TouchableOpacity>
         {/* Bento Metric Row: 2 Modular Tiles */}
         <View style={styles.bentoRow}>
           {/* Tile 1: Today's Listening */}

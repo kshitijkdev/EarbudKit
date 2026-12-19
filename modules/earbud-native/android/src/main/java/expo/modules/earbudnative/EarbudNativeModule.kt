@@ -457,6 +457,11 @@ class EarbudNativeModule : Module() {
         /**
          * Stage 10: Query active Bluetooth A2DP audio codec (LDAC, aptX, aptX HD, AAC, SBC, or Unknown)
          */
+        AsyncFunction("budBatteries") { address: String ->
+            try { BudBattery().read(context, address) }
+            catch (_: Exception) { emptyList<Map<String,Any>>() }
+        }
+
         AsyncFunction("getActiveAudioCodec") { address: String ->
             getAudioCodecByAddress(address)
         }
