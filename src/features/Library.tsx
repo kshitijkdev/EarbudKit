@@ -1,3 +1,4 @@
+import Svg,{Polyline} from 'react-native-svg';
 import React,{useState} from 'react';
 import {Alert,Share,TextInput,View,Text,Pressable} from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
@@ -36,6 +37,17 @@ export function Library({address}:{address:string}){
   const action=(title:string,run:()=>void)=><Pressable accessibilityRole="button" onPress={run} style={{minHeight:48,justifyContent:'center',paddingHorizontal:8}}><Text style={{color:c.primary,fontWeight:'600'}}>{title}</Text></Pressable>;
   return <View style={{gap:10}}>
     <Text style={{color:c.onSurface}}>Current gain in dB · {current.bandLevels.map(v=>v/100).join(' / ')}</Text>
+    <Svg height={90} width="100%" viewBox="0 0 300 90">
+      <Polyline points="0,45 300,45" stroke={c.onSurfaceVariant} strokeWidth={1}/>
+      <Polyline points={current.bandLevels.map((v,i)=>[10+i*280/Math.max(1,current.bandLevels.length-1),45-v/40].join(',')).join(' ')} stroke={c.primary} strokeWidth={3} fill="none"/>
+    </Svg>
+    <View style={{flexDirection:'row',justifyContent:'space-between'}}>
+      {current.bandLevels.map((v,i)=><View key={i}>
+        {action('+1',()=>eq.setDeviceBandLevel(address,i,v+100))}
+        <Text style={{color:c.onSurface}}>{eq.bandFrequencies[i]??'?'}</Text>
+        {action('-1',()=>eq.setDeviceBandLevel(address,i,v-100))}
+      </View>)}
+    </View>
     {current.bandLevels.some(v=>v>0)&&<Text style={{color:c.onSurface}}>Boosts reduce headroom. Lower gain if you hear distortion.</Text>}
     {undo && action('Swap previous / current tuning',()=>apply(undo))}
     <TextInput style={field} placeholderTextColor={c.onSurfaceVariant} placeholder="New preset name" maxLength={48} value={name} onChangeText={setName}/>

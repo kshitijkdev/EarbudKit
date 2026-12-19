@@ -7,6 +7,7 @@ export interface DeviceListeningStats {
   totalSeconds: number;
   sessionCount: number;
   sessionStartTimestamp: number | null; // null if not currently listening
+  longest?: number;
   dailySeconds: Record<string, number>; // key: 'YYYY-MM-DD'
 }
 
@@ -100,6 +101,7 @@ export const useStatsStore = create<StatsState>()(
             [addr]: {
               ...current,
               totalSeconds: current.totalSeconds + durationSec,
+              longest: Math.max(current.longest??0,durationSec),
               sessionCount: current.sessionCount + 1,
               sessionStartTimestamp: null,
               dailySeconds: {
@@ -130,6 +132,7 @@ export const useStatsStore = create<StatsState>()(
             [addr]: {
               ...current,
               totalSeconds: current.totalSeconds + seconds,
+              longest: Math.max(current.longest??0,seconds),
               sessionCount: current.sessionCount + 1,
               dailySeconds: {
                 ...current.dailySeconds,
