@@ -10,7 +10,7 @@ import {useEqualizerStore} from '../store/equalizerStore';
 import {matches,Rule,winner} from './rules';
 
 type State={rules:Rule[];log:{device:string;message:string}[]};
-const useRules=create<State>()(persist(()=>({rules:[] as Rule[],log:[] as State['log']}),{
+export const useRules=create<State>()(persist(()=>({rules:[] as Rule[],log:[] as State['log']}),{
  name:'studio-rules',version:1,storage:createJSONStorage(()=>AsyncStorage)
 }));
 function describe(r:Rule){

@@ -139,6 +139,10 @@ export function useBluetoothDevices() {
         )
       );
 
+      // Multiple mounted tabs can receive the same native event.
+      const previous = useDeviceStore.getState().trackedDevices[event.address.toUpperCase()];
+      if (previous?.isConnected === event.connected &&
+          Date.now() - ((event.connected ? previous.lastConnectedAt : previous.lastDisconnectedAt) ?? 0) < 1000) return;
       // Update Zustand persisted store
       setConnectionState(event.address, event.connected, event.isScreenOn);
 

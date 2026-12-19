@@ -28,6 +28,7 @@ export interface TrackedDevice {
   lowBatteryThreshold: number; // Alert threshold % (default 20)
   batteryAlertSent: boolean; // Prevent repeating alert until recharged
   disconnectAlertEnabled: boolean; // Alert when disconnected while in use
+  passport?: string;
   historyEnabled?: boolean;
   checkpoints?: DeviceLocation[];
   delaySeconds?: number;
@@ -124,6 +125,7 @@ export const useDeviceStore = create<DeviceState>()(
             device.disconnectAlertEnabled ??
             existing?.disconnectAlertEnabled ??
             true,
+          passport: existing?.passport,
           historyEnabled: existing?.historyEnabled,
           checkpoints: existing?.checkpoints,
           delaySeconds: existing?.delaySeconds,

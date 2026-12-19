@@ -1,6 +1,7 @@
 import { Library } from '../src/features/Library';
 import { Routines } from '../src/features/Routines';
 import {AudioPanel} from '../src/features/AudioPanel';
+import {ProfilePanel} from '../src/features/ProfilePanel';
 import React, { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View, Share } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -78,6 +79,7 @@ export default function Studio(){
           {button(d.historyEnabled?'Disable and clear history':'Keep last 10 locations locally',()=>patch({historyEnabled:!d.historyEnabled,checkpoints:[]}))}
           {(d.historyEnabled?d.checkpoints:d.lastLocation?[d.lastLocation]:[])?.map((loc,i)=><View key={i}>{label(new Date(loc.timestamp).toLocaleString()+' · '+(loc.addressText||loc.latitude.toFixed(4)+', '+loc.longitude.toFixed(4))+(loc.accuracy!=null?' ±'+Math.round(loc.accuracy)+' m':''))}</View>)}
         </>)}
+        {card('Device passport and backup',<ProfilePanel key={key} device={d}/>)}
         {card('Timeline',<>
           {rows?.length?rows.slice(expanded?-100:-5).reverse().map((r,i)=><View key={i}>{label(new Date(r.at).toLocaleString()+' · '+(r.level==null?r.kind:r.level+'%'))}</View>):label(rows?'Waiting for a connection or battery change':'Storage unavailable')}
           {button(expanded?'Show less':'Show up to 100',()=>toggle(!expanded))}
