@@ -1,3 +1,4 @@
+import { Library } from '../src/features/Library';
 import React, { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View, Share } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +19,7 @@ export default function Studio(){
   const key = d?.address ?? '';
   const stats = useStatsStore(s=>s.stats[key]);
   const [,refresh] = useState(0);
+  const [expandedLibrary,openLibrary]=useState(false);
   const [expanded,toggle] = useState(false);
   const now = Date.now();
   const rows = React.useMemo(()=>{
@@ -64,6 +66,7 @@ export default function Studio(){
           {label('Seven days ending today · completed sessions')}
           {button('Share recap',()=>Share.share({message:recap}))}
         </>)}
+        {card('Sound library',expandedLibrary?<><Library key={key} address={key}/>{button('Close library',()=>openLibrary(false))}</>:button('Browse and share presets',()=>openLibrary(true)))}
         {card('Timeline',<>
           {rows?.length?rows.slice(expanded?-100:-5).reverse().map((r,i)=><View key={i}>{label(new Date(r.at).toLocaleString()+' · '+(r.level==null?r.kind:r.level+'%'))}</View>):label(rows?'Waiting for a connection or battery change':'Storage unavailable')}
           {button(expanded?'Show less':'Show up to 100',()=>toggle(!expanded))}
