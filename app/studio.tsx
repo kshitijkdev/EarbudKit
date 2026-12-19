@@ -172,6 +172,8 @@ export default function Studio() {
                     .slice(-30)
                     .map((r, i) => bar(r.level! / 100, i))}
                 </View>
+                {label(typical?.change!=null?'Estimated runtime change · '+typical.change+'% between the earliest and latest three complete discharge periods in this timeline. Usage and volume also affect runtime.':'Runtime trend needs six completed discharge periods. This is not a battery capacity measurement.')}
+                {button('Charging reminder lead · '+(d.chargeMinutes??45)+' min',()=>patch({chargeMinutes:((d.chargeMinutes??45)%90)+15}))}
                 {typical &&
                   label(
                     'Typical full charge · ' +

@@ -1,3 +1,4 @@
+import { useDeviceStore } from '../store/deviceStore';
 import Svg, { Polyline } from 'react-native-svg';
 import React, { useState } from 'react';
 import { Alert, Share, TextInput, View, Text, Pressable } from 'react-native';
@@ -21,6 +22,8 @@ export function Library({ address }: { address: string }) {
     theme: { colors: c },
   } = useTheme();
   const items = useLibrary((s) => s.items);
+  const device = useDeviceStore(s=>s.trackedDevices[address]);
+  const pin = (pairSound?:number[])=>useDeviceStore.setState(s=>({trackedDevices:{...s.trackedDevices,[address]:{...s.trackedDevices[address],pairSound}}}));
   const eq = useEqualizerStore();
   const current = eq.getDeviceConfig(address);
   const [name, setName] = useState('');
@@ -31,6 +34,7 @@ export function Library({ address }: { address: string }) {
   const save = (next: Preset[]) => useLibrary.setState({ items: next });
   const encode = (presets: Preset[]) => JSON.stringify({ version: 1, presets });
   function apply(bands: number[]) {
+    if(!device?.isConnected)return Alert.alert('Connect the selected earphones first');
     if (!eq.checkEqualizerSupport()) return Alert.alert('EQ unavailable');
     remember(current.bandLevels);
     const { minLevelMB, maxLevelMB } = useEqualizerStore.getState();
@@ -67,6 +71,12 @@ export function Library({ address }: { address: string }) {
       <Text style={{ color: c.onSurface }}>
         Current gain in dB · {current.bandLevels.map((v) => v / 100).join(' / ')}
       </Text>
+      <Text style={{color:c.onSurface}}>Adjust the bands for this pair and pin the curve to restore it after calibration on reconnect. Scheduled routines take priority. Android EQ affects the current media output.</Text>
+      {action('Pin current tuning to this pair',()=>pin([...current.bandLevels.slice(0,5)]))}
+      {device?.pairSound&&<>
+       {action('Restore pinned tuning · '+device.pairSound.map(v=>v/100).join(' / '),()=>apply(device.pairSound!))}
+       {action('Remove reconnect tuning',()=>pin())}
+      </>}
       <Svg height={90} width="100%" viewBox="0 0 300 90">
         <Polyline points="0,45 300,45" stroke={c.onSurfaceVariant} strokeWidth={1} />
         <Polyline

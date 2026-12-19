@@ -1,3 +1,4 @@
+import {restorePair} from '../pairSound';
 import {onConnect} from '../Routines';
 import { useState, useEffect, useCallback } from 'react';
 import { Platform, AppState, Alert } from 'react-native';
@@ -154,6 +155,7 @@ export function useBluetoothDevices() {
         habitStore.getState().recordSessionEvent({ deviceAddress: event.address });
         habitStore.getState().evaluateCurrentRoutine(event.address);
         useHearingCalibrationStore.getState().applyProfile(event.address);
+        restorePair(event.address);
         onConnect(event.address);
 
         // Query active codec immediately

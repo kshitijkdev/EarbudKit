@@ -48,5 +48,8 @@ export function trends(rows: Reading[]) {
   const sorted = rates.slice(-10).sort((a, b) => a - b);
   if (sorted.length < 3) return;
   const rate = sorted[Math.floor(sorted.length / 2)];
-  return { rate, fullMinutes: Math.round(6000 / rate), sessions: sorted.length };
+  // Compare disjoint windows. Exclude the active discharge and ignore short samples.
+  const median=(values:number[])=>values.slice().sort((a,b)=>a-b)[1];
+  const change=rates.length>=6?Math.round(100*(median(rates.slice(0,3))/median(rates.slice(-3))-1)):null;
+  return { rate, fullMinutes: Math.round(6000 / rate), sessions: sorted.length, change };
 }

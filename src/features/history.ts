@@ -46,12 +46,13 @@ export function observeDevices() {
         if (kind === 'battery' && d.chargeReminder) {
           const rows = history(key);
           const now = Date.now();
+          const lead=d.chargeMinutes??45;
           const current = estimate([...rows, { at: now, kind, level: d.batteryLevel }], now);
           const past = trends(rows);
-          if (current && current.minutes <= 45 && (estimate(rows, now)?.minutes ?? Infinity) > 45) {
+          if (current && current.minutes <= lead && (estimate(rows, now)?.minutes ?? Infinity) > lead) {
             void remind(
               'Plan a charge',
-              'Estimated remaining battery is under 45 minutes at the current rate.',
+              'Estimated remaining battery is under '+lead+' minutes at the current rate.',
             );
           } else if (
             current &&
