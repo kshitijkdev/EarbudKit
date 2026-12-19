@@ -763,3 +763,7 @@ export function stopCalibrationTone(): boolean {
 }
 
 
+
+export function studioAudio(mode:string):boolean {
+  return NativeModule?.studioAudio(mode) ?? false;
+}

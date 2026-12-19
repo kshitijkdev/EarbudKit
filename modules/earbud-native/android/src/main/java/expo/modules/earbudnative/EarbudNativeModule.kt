@@ -273,6 +273,7 @@ class EarbudNativeModule : Module() {
         }
 
         OnDestroy {
+            StudioAudio.stop()
             if (instance === this@EarbudNativeModule) {
                 instance = null
             }
@@ -438,6 +439,11 @@ class EarbudNativeModule : Module() {
          */
         Function("playCalibrationTone") { frequencyHz: Int, durationMs: Int, volumeDb: Int ->
             playSineTone(frequencyHz, durationMs, volumeDb)
+        }
+
+        Function("studioAudio") { mode: String ->
+            stopSineTone()
+            if (mode == "stop") { StudioAudio.stop(); true } else StudioAudio.play(mode)
         }
 
         Function("stopCalibrationTone") {

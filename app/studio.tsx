@@ -1,5 +1,6 @@
 import { Library } from '../src/features/Library';
 import { Routines } from '../src/features/Routines';
+import {AudioPanel} from '../src/features/AudioPanel';
 import React, { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View, Share } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -53,6 +54,7 @@ export default function Studio(){
       {button('Back',()=>router.canGoBack()?router.back():router.replace('/'))}
       <Text style={{fontSize:32,fontWeight:'800',color:c.onSurface}}>Device Studio</Text>
       {Object.values(devices).map(item=><View key={item.address}>{button((item===d?'✓  ':'')+(item.nickname||item.name)+(item.isConnected?' · Online':' · Offline'),()=>select(item.address))}</View>)}
+      {card('Audio tests and sounds',<AudioPanel/>)}
       {!d && label('Add a device in Devices to see its history.')}
       {d && <>
         {card('Battery outlook',<>
