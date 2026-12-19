@@ -1,6 +1,6 @@
 # EarbudKit
 
-An Android-first companion app for Bluetooth audio devices that have no official companion app. Built with React Native, Expo SDK 58, and a local Kotlin native module using standard Android/Bluetooth APIs.
+An offline Android companion for earphones, TWS earbuds and neckbands. It reads available telemetry and provides software tools without programming earphone hardware. Built with React Native, Expo SDK 58, and a local Kotlin native module using standard Android/Bluetooth APIs.
 
 ## Earphone Studio
 
@@ -15,7 +15,6 @@ Tap **Earphone Studio** on Home, or open Settings → Device Studio. Track a pai
 | Gaming delay | Adjust the flash to match the Pulse sound, then save three matches. Their median includes app and display timing. |
 | Personal tuning | Pin a five-band curve under Sound library. A live reconnect restores this after calibration and before scheduled routines. The effect uses the current Android audio output. |
 | Battery trends | Select a 15–90 minute lead and enable charging alerts. Compare the earliest and latest three complete discharge periods within the timeline. This estimates changes in runtime, not chemical capacity. |
-| Noise and gesture controls | Select the official manufacturer app from the local launcher list or use Bluetooth settings. The picker runs only on request and saves the selected app per device. ANC, transparency and touch assignments are managed externally. |
 
 ## Device Studio
 
@@ -47,7 +46,7 @@ See [phase notes](ROADMAP.md), [build instructions](CONTRIBUTING.md) and [hardwa
 
 ## Target Hardware
 
-- **Universal Bluetooth Audio**: TWS earbuds, over-ear studio headphones, wireless neckbands, bone conduction headsets, car kits, and Bluetooth audio receivers.
+- Designed for Bluetooth earphones, TWS earbuds and neckbands. No firmware, ANC or gesture rewrites.
 - **Standards Compliant**: Built strictly on standard Android A2DP, AVRCP, and HFP/HSP profiles. Zero vendor-proprietary protocols, zero cloud accounts, and zero internet permissions.
 
 ---

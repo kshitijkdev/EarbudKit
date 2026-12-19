@@ -1,4 +1,3 @@
-import { Controls } from '../src/features/Controls';
 import { Buds } from '../src/features/Buds';
 import { useStudioLanguage } from '../src/features/studioLanguage';
 import { Library } from '../src/features/Library';
@@ -147,7 +146,6 @@ export default function Studio() {
               'Earphone batteries',
               <Buds key={key + String(d.isConnected)} address={key} connected={d.isConnected} />,
             )}
-          {d && card('Noise and gesture controls', <Controls key={key} address={key} />)}
           {card(
             'Audio tests and sounds',
             <AudioPanel

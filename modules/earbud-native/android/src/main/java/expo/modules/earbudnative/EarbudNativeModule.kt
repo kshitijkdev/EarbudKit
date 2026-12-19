@@ -553,17 +553,6 @@ class EarbudNativeModule : Module() {
             }
         }
 
-        AsyncFunction("companionChoices") {
-            val pm = context.packageManager
-            val request = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            @Suppress("DEPRECATION")
-            pm.queryIntentActivities(request, 0)
-                .filter { it.activityInfo.exported && it.activityInfo.packageName != context.packageName }
-                .distinctBy { it.activityInfo.packageName }
-                .map { mapOf("label" to it.loadLabel(pm).toString().take(80), "id" to it.activityInfo.packageName) }
-                .sortedBy { it["label"] }
-        }
-
         Function("launchApp") { packageName: String ->
             if (!EarbudSecurityUtils.isValidPackageName(packageName)) {
                 if (BuildConfig.DEBUG) Log.w(TAG, "Invalid package name format: $packageName")

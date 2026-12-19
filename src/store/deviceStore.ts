@@ -26,7 +26,6 @@ export interface TrackedDevice {
   batteryAlertSent: boolean; // Prevent repeating alert until recharged
   disconnectAlertEnabled: boolean; // Alert when disconnected while in use
   breakMinutes?: number;
-  companion?: { label: string; id: string };
   pairSound?: number[];
   chargeMinutes?: number;
   chargeReminder?: boolean;
@@ -122,7 +121,6 @@ export const useDeviceStore = create<DeviceState>()(
           disconnectAlertEnabled:
             device.disconnectAlertEnabled ?? existing?.disconnectAlertEnabled ?? true,
           breakMinutes: existing?.breakMinutes,
-          companion: existing?.companion,
           pairSound: existing?.pairSound,
           chargeMinutes: existing?.chargeMinutes,
           chargeReminder: existing?.chargeReminder,

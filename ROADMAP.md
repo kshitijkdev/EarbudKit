@@ -29,3 +29,6 @@ Each increment gets its own commit and branch push. Keep telemetry local. Verify
 16. Routed stereo locator, fit comparisons, balance and gaming delay checks.
 17. Per-pair sound profiles, discharge history and charging guidance.
 18. Manufacturer control handoff, offline Android verification and support notes.
+
+19. Remove manufacturer controls and broad app discovery. Keep earphone features software-only.
+20. Compare tip fit and comfort with local, per-pair listening notes.

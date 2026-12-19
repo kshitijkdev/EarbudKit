@@ -23,7 +23,6 @@ const translations: Record<string, string[]> = {
   'Device passport and backup': ['Ficha del dispositivo y copia', 'डिवाइस विवरण और बैकअप'],
   Timeline: ['Historial', 'इतिहास'],
   'Earphone batteries': ['Baterías de auriculares', 'ईयरबड की बैटरी'],
-  'Noise and gesture controls': ['Ruido y gestos', 'शोर और जेस्चर नियंत्रण'],
   Diagnostics: ['Diagnóstico', 'जाँच'],
   'Reset layout': ['Restablecer diseño', 'मूल लेआउट'],
   'Move up': ['Subir', 'ऊपर करें'],
