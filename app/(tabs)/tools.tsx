@@ -1326,7 +1326,7 @@ export default function ToolsScreen() {
               <Ionicons name="volume-high" size={48} color={colors.primary} />
               <View style={[styles.currentLevelPill, { backgroundColor: colors.surfaceContainerLowest }]}>
                 <Text style={[styles.currentLevelText, { color: colors.primary, fontFamily: fonts.label }]}>
-                  Test Intensity: {currentTestVolumeDb} dB
+                  Generator level {currentTestVolumeDb} / 45
                 </Text>
               </View>
             </View>
