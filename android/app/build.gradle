@@ -92,6 +92,7 @@ android {
         applicationId 'com.earbudkit.app'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
+        resValue "string", "shortcut_package", "com.earbudkit.app"
         versionCode 1
         versionName "1.0.0"
 
@@ -117,6 +118,13 @@ android {
         }
     }
     buildTypes {
+        preview {
+            matchingFallbacks = ['release']
+            signingConfig signingConfigs.debug
+            applicationIdSuffix ".preview"
+            resValue "string", "shortcut_package", "com.earbudkit.app.preview"
+            debuggable false
+        }
         debug {
             signingConfig signingConfigs.debug
         }
@@ -130,6 +138,10 @@ android {
             def enablePngCrunchInRelease = findProperty('android.enablePngCrunchInReleaseBuilds') ?: 'true'
             crunchPngs enablePngCrunchInRelease.toBoolean()
         }
+    }
+    sourceSets {
+        preview.manifest.srcFile 'src/offline/AndroidManifest.xml'
+        release.manifest.srcFile 'src/offline/AndroidManifest.xml'
     }
     packagingOptions {
         jniLibs {

@@ -2,15 +2,29 @@
 
 An Android-first companion app for Bluetooth audio devices that have no official companion app. Built with React Native, Expo SDK 58, and a local Kotlin native module using standard Android/Bluetooth APIs.
 
+## Device Studio
+
+Open **Settings → Device Studio** or the Studio launcher shortcut. Android preview builds install as com.earbudkit.app.preview alongside the normal package.
+
+- Choose a tracked device, reorder or hide cards and filter by title. Studio navigation offers English, Hindi and Spanish. Other screens and detailed descriptions remain in English.
+- Forecasts require two battery drops, at least five percentage points and 30 minutes of observations. Charging, disconnects and long gaps interrupt the estimate. The historical baseline uses up to ten completed discharge periods. Runtime depends on usage.
+- Connection summaries count time connected. They cannot establish playback, sound pressure or battery health. Reminders and custom routines depend on the app observing events. Android can suspend background execution.
+- Browse EQ presets, compare the previous curve, share JSON or display a QR code. Import pasted JSON. Device backups include selected profile settings and Studio rules. Verify the recipient before sharing. Restored routines and EQ start disabled.
+- Start audio tests at low media volume. They play through the system output. Stop playback before changing routes. Sync is a subjective comparison. Never use the locator with the earbuds in your ears.
+- Location history is opt-in. Disabling history clears prior checkpoints while retaining the existing last-seen location. Battery timelines have a separate clear control.
+- The widget shows the most recent app snapshot and timestamp. The standalone Wear OS app uses watch-connected devices and watch media controls. In Tasker, use Browse URL with the saved rule URI shown in Studio. An enabled rule requires confirmation before manual execution.
+
+See [phase notes](ROADMAP.md), [build instructions](CONTRIBUTING.md) and [hardware QA](qa/COMPATIBILITY.md).
+
 ## Download & Installation
 
 - **Official Builds**: Download the signed release APK from [GitHub Releases](https://github.com/kshitijkdev/EarbudKit/releases).
 - **Building Release APK Locally**:
   ```bash
   cd android
-  ./gradlew.bat assembleRelease
+  ./gradlew.bat :app:assembleRelease
   ```
-  The built APK will be located at `android/app/build/outputs/apk/release/app-release.apk`.
+  Find the APK under `android/app/build/outputs/apk/release/`.
 - **Release Signing**:
   To sign with your production keystore, copy `android/keystore.properties.example` to `android/keystore.properties` and fill in your keystore credentials. Without keystore properties the release APK is unsigned. Use assembleDebug for development.
 
@@ -146,18 +160,16 @@ EarbudKit features the Apple Music-inspired **Soft Studio** design language: cle
 # Type check (0 errors)
 npx tsc --noEmit
 
-# Run all 9 unit test suites
+# Run the TypeScript test suites
 npm test
 
 # Layout QA check across all UI screens (0 violations)
 npm run layout:check
 
-# Export standalone offline JS bundle & drawables into Android project
-npx expo export:embed --platform android --dev false --reset-cache --entry-file node_modules/expo-router/entry.js --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res
-
+# Gradle embeds fresh JavaScript for preview and release builds.
 # Assemble release APK
 cd android
-./gradlew.bat assembleRelease
+./gradlew.bat :app:assembleRelease
 ```
 
 ---
