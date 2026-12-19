@@ -10,3 +10,10 @@ Run maestro test qa/studio.yaml with a development build and Metro running. Veri
 ## Emulator baseline
 
 Android API 37, x86_64, offline preview package. Verified cold start through earbudkit:///studio, empty-state guidance, English/Spanish/Hindi navigation, Rain start and stop controls, denied-permission diagnostics and rejection of an unknown scene ID. The emulator had no audio output or paired accessory. No physical compatibility result is implied.
+
+## Earphone-specific acceptance checks
+
+1. Test one classic headset, a BLE device with a single battery and a pair with multiple reported components. Verify missing, duplicate and zero readings. Disconnect during a read and confirm the old snapshot disappears.
+2. With earbuds removed and media volume low, verify left/right isolation. Switch routes during the test. Confirm the locator cannot start on a mismatched route.
+3. Compare seal preferences and manual sync readings across two pairs. Verify the selected profile survives restart and is removed on forgetting the device.
+4. Test restore ordering with calibration, a pinned profile and a scheduled rule. Check that companion selection stays local and a removed app shows a recovery message.

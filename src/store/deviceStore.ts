@@ -2,10 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BondedDevice } from '../../modules/earbud-native';
-import {
-  sendLowBatteryNotification,
-  sendDisconnectAlert,
-} from '../services/notifications';
+import { sendLowBatteryNotification, sendDisconnectAlert } from '../services/notifications';
 
 export type DeviceIconType = 'earbuds' | 'headphones';
 
@@ -28,11 +25,12 @@ export interface TrackedDevice {
   lowBatteryThreshold: number; // Alert threshold % (default 20)
   batteryAlertSent: boolean; // Prevent repeating alert until recharged
   disconnectAlertEnabled: boolean; // Alert when disconnected while in use
-  breakMinutes?:number;
-  pairSound?:number[];
-  chargeMinutes?:number;
-  chargeReminder?:boolean;
-  earNotes?:import('../features/EarTests').EarNotes;
+  breakMinutes?: number;
+  companion?: { label: string; id: string };
+  pairSound?: number[];
+  chargeMinutes?: number;
+  chargeReminder?: boolean;
+  earNotes?: import('../features/EarTests').EarNotes;
   passport?: string;
   historyEnabled?: boolean;
   checkpoints?: DeviceLocation[];
@@ -71,11 +69,7 @@ interface DeviceState {
   setDisconnectAlert: (address: string, enabled: boolean) => void;
   setDeviceLocation: (address: string, location: DeviceLocation) => void;
   setActiveDevice: (address: string | null) => void;
-  setConnectionState: (
-    address: string,
-    isConnected: boolean,
-    isScreenOn?: boolean
-  ) => void;
+  setConnectionState: (address: string, isConnected: boolean, isScreenOn?: boolean) => void;
   setBatteryLevel: (address: string, batteryLevel: number | null) => void;
   triggerTestLowBatteryAlert: (address: string) => Promise<boolean>;
   triggerTestDisconnectAlert: (address: string) => Promise<boolean>;
@@ -120,21 +114,19 @@ export const useDeviceStore = create<DeviceState>()(
           name: device.name,
           nickname,
           icon,
-          isActive: existing?.isActive ?? (get().activeDeviceAddress === null),
+          isActive: existing?.isActive ?? get().activeDeviceAddress === null,
           isConnected: device.isConnected ?? existing?.isConnected ?? false,
           batteryLevel: device.batteryLevel ?? existing?.batteryLevel ?? null,
-          lowBatteryThreshold:
-            device.lowBatteryThreshold ?? existing?.lowBatteryThreshold ?? 20,
+          lowBatteryThreshold: device.lowBatteryThreshold ?? existing?.lowBatteryThreshold ?? 20,
           batteryAlertSent: existing?.batteryAlertSent ?? false,
           disconnectAlertEnabled:
-            device.disconnectAlertEnabled ??
-            existing?.disconnectAlertEnabled ??
-            true,
-          breakMinutes:existing?.breakMinutes,
-          pairSound:existing?.pairSound,
-          chargeMinutes:existing?.chargeMinutes,
-          chargeReminder:existing?.chargeReminder,
-          earNotes:existing?.earNotes,
+            device.disconnectAlertEnabled ?? existing?.disconnectAlertEnabled ?? true,
+          breakMinutes: existing?.breakMinutes,
+          companion: existing?.companion,
+          pairSound: existing?.pairSound,
+          chargeMinutes: existing?.chargeMinutes,
+          chargeReminder: existing?.chargeReminder,
+          earNotes: existing?.earNotes,
           passport: existing?.passport,
           historyEnabled: existing?.historyEnabled,
           checkpoints: existing?.checkpoints,
@@ -295,7 +287,9 @@ export const useDeviceStore = create<DeviceState>()(
               [addr]: {
                 ...device,
                 lastLocation: location,
-                checkpoints: device.historyEnabled ? [location,...(device.checkpoints ?? [])].slice(0,10) : [],
+                checkpoints: device.historyEnabled
+                  ? [location, ...(device.checkpoints ?? [])].slice(0, 10)
+                  : [],
               },
             },
           };
@@ -342,13 +336,19 @@ export const useDeviceStore = create<DeviceState>()(
 
         // Fire disconnect alert if device dropped while phone was in active use
         if (wasConnected && !isConnected && device.disconnectAlertEnabled && isScreenOn) {
-          const notify = () => sendDisconnectAlert(device.nickname, device.lastLocation?.addressText);
+          const notify = () =>
+            sendDisconnectAlert(device.nickname, device.lastLocation?.addressText);
           if (device.delaySeconds) {
             const stamp = get().trackedDevices[addr]?.lastDisconnectedAt;
             setTimeout(() => {
               const latest = get().trackedDevices[addr];
-              if (latest?.disconnectAlertEnabled && !latest.isConnected && latest.lastDisconnectedAt === stamp) void notify();
-            },device.delaySeconds*1000);
+              if (
+                latest?.disconnectAlertEnabled &&
+                !latest.isConnected &&
+                latest.lastDisconnectedAt === stamp
+              )
+                void notify();
+            }, device.delaySeconds * 1000);
           } else void notify();
         }
       },
@@ -382,11 +382,7 @@ export const useDeviceStore = create<DeviceState>()(
         }));
 
         if (shouldAlert && batteryLevel !== null) {
-          sendLowBatteryNotification(
-            current.nickname,
-            batteryLevel,
-            current.lowBatteryThreshold
-          );
+          sendLowBatteryNotification(current.nickname, batteryLevel, current.lowBatteryThreshold);
         }
       },
 
@@ -399,7 +395,7 @@ export const useDeviceStore = create<DeviceState>()(
         return await sendLowBatteryNotification(
           device.nickname,
           testLevel,
-          device.lowBatteryThreshold
+          device.lowBatteryThreshold,
         );
       },
 
@@ -410,7 +406,7 @@ export const useDeviceStore = create<DeviceState>()(
 
         return await sendDisconnectAlert(
           device.nickname,
-          device.lastLocation?.addressText ?? 'Saved Coordinates'
+          device.lastLocation?.addressText ?? 'Saved Coordinates',
         );
       },
 
@@ -424,11 +420,8 @@ export const useDeviceStore = create<DeviceState>()(
             if (next[addr]) {
               const current = next[addr];
               const newBattery =
-                item.batteryLevel !== undefined
-                  ? item.batteryLevel
-                  : current.batteryLevel;
-              const newCodec =
-                item.codec !== undefined ? item.codec : current.audioCodec;
+                item.batteryLevel !== undefined ? item.batteryLevel : current.batteryLevel;
+              const newCodec = item.codec !== undefined ? item.codec : current.audioCodec;
 
               if (
                 current.isConnected !== item.isConnected ||
@@ -503,11 +496,15 @@ export const useDeviceStore = create<DeviceState>()(
             const latestBattery =
               cDev?.batteryLevel !== undefined && cDev.batteryLevel !== null
                 ? cDev.batteryLevel
-                : (bDev?.batteryLevel !== undefined ? bDev.batteryLevel : tracked.batteryLevel);
+                : bDev?.batteryLevel !== undefined
+                  ? bDev.batteryLevel
+                  : tracked.batteryLevel;
             const latestCodec =
               cDev?.codec !== undefined && cDev.codec !== null
                 ? cDev.codec
-                : (bDev?.codec !== undefined ? bDev.codec : tracked.audioCodec);
+                : bDev?.codec !== undefined
+                  ? bDev.codec
+                  : tracked.audioCodec;
 
             if (
               tracked.isConnected !== isNowConnected ||
@@ -523,10 +520,14 @@ export const useDeviceStore = create<DeviceState>()(
                 batteryLevel: latestBattery,
                 audioCodec: latestCodec,
                 lastConnectedAt: isNowConnected
-                  ? (tracked.isConnected ? tracked.lastConnectedAt : Date.now())
+                  ? tracked.isConnected
+                    ? tracked.lastConnectedAt
+                    : Date.now()
                   : tracked.lastConnectedAt,
                 lastDisconnectedAt: !isNowConnected
-                  ? (tracked.isConnected ? Date.now() : tracked.lastDisconnectedAt)
+                  ? tracked.isConnected
+                    ? Date.now()
+                    : tracked.lastDisconnectedAt
                   : tracked.lastDisconnectedAt,
               };
             }
@@ -585,6 +586,6 @@ export const useDeviceStore = create<DeviceState>()(
         ignoredDevices: state.ignoredDevices,
         activeDeviceAddress: state.activeDeviceAddress,
       }),
-    }
-  )
+    },
+  ),
 );

@@ -1,4 +1,5 @@
-import {Buds} from '../src/features/Buds';
+import { Controls } from '../src/features/Controls';
+import { Buds } from '../src/features/Buds';
 import { useStudioLanguage } from '../src/features/studioLanguage';
 import { Library } from '../src/features/Library';
 import { Routines } from '../src/features/Routines';
@@ -141,8 +142,20 @@ export default function Studio() {
         ))}
         {!d && label(t('Add a device in Devices to see its history.'))}
         <Dashboard>
-          {d && card('Earphone batteries',<Buds key={key+String(d.isConnected)} address={key} connected={d.isConnected}/>)}
-          {card('Audio tests and sounds', <AudioPanel address={key} key={key+String(d?.isConnected)} connected={!!d?.isConnected} />)}
+          {d &&
+            card(
+              'Earphone batteries',
+              <Buds key={key + String(d.isConnected)} address={key} connected={d.isConnected} />,
+            )}
+          {d && card('Noise and gesture controls', <Controls key={key} address={key} />)}
+          {card(
+            'Audio tests and sounds',
+            <AudioPanel
+              address={key}
+              key={key + String(d?.isConnected)}
+              connected={!!d?.isConnected}
+            />,
+          )}
 
           {d &&
             card(
@@ -172,8 +185,16 @@ export default function Studio() {
                     .slice(-30)
                     .map((r, i) => bar(r.level! / 100, i))}
                 </View>
-                {label(typical?.change!=null?'Estimated runtime change · '+typical.change+'% between the earliest and latest three complete discharge periods in this timeline. Usage and volume also affect runtime.':'Runtime trend needs six completed discharge periods. This is not a battery capacity measurement.')}
-                {button('Charging reminder lead · '+(d.chargeMinutes??45)+' min',()=>patch({chargeMinutes:((d.chargeMinutes??45)%90)+15}))}
+                {label(
+                  typical?.change != null
+                    ? 'Estimated runtime change · ' +
+                        typical.change +
+                        '% between the earliest and latest three complete discharge periods in this timeline. Usage and volume also affect runtime.'
+                    : 'Runtime trend needs six completed discharge periods. This is not a battery capacity measurement.',
+                )}
+                {button('Charging reminder lead · ' + (d.chargeMinutes ?? 45) + ' min', () =>
+                  patch({ chargeMinutes: ((d.chargeMinutes ?? 45) % 90) + 15 }),
+                )}
                 {typical &&
                   label(
                     'Typical full charge · ' +

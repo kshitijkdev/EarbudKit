@@ -2,6 +2,21 @@
 
 An Android-first companion app for Bluetooth audio devices that have no official companion app. Built with React Native, Expo SDK 58, and a local Kotlin native module using standard Android/Bluetooth APIs.
 
+## Earphone Studio
+
+Tap **Earphone Studio** on Home, or open Settings → Device Studio. Track a paired device in Devices first. Select the correct pair and use Android's media output selector to route playback to it.
+
+| Feature | What to expect |
+|---|---|
+| Earphone batteries | Read the bonded device's standard BLE Battery Service on demand. Plain English component descriptions can identify the left bud, right bud or case. Tap a feed to correct the label. The mapping expires with the snapshot after five minutes. A dash means no unique reading. |
+| Uneven charge | A difference of at least 15 percentage points prompts a contact check. Unequal use can also cause a difference. |
+| Seal and balance | Compare low-frequency sound with different tips. Save a preferred size per side. The balance control attenuates one channel during the test. Use Android accessibility for general media balance. |
+| Find left or right | Remove both earbuds first. The selected output must expose a matching Bluetooth address on Android 9 or later. Channel isolation depends on stereo routing. The locator cannot wake a disconnected bud. |
+| Gaming delay | Adjust the flash to match the Pulse sound, then save three matches. Their median includes app and display timing. |
+| Personal tuning | Pin a five-band curve under Sound library. A live reconnect restores this after calibration and before scheduled routines. The effect uses the current Android audio output. |
+| Battery trends | Select a 15–90 minute lead and enable charging alerts. Compare the earliest and latest three complete discharge periods within the timeline. This estimates changes in runtime, not chemical capacity. |
+| Noise and gesture controls | Select the official manufacturer app from the local launcher list or use Bluetooth settings. The picker runs only on request and saves the selected app per device. ANC, transparency and touch assignments are managed externally. |
+
 ## Device Studio
 
 Open **Settings → Device Studio** or the Studio launcher shortcut. Android preview builds install as com.earbudkit.app.preview alongside the normal package.

@@ -777,3 +777,7 @@ export async function budBatteries(address:string):Promise<{label:string;percent
 export function earphoneTest(address:string,mode:string,balance:number){
   return NativeModule?.earphoneTest?.(address,mode,balance) ?? false;
 }
+
+export async function companionChoices():Promise<{label:string;id:string}[]> {
+  return await NativeModule?.companionChoices?.() ?? [];
+}
