@@ -142,7 +142,7 @@ export default function Studio() {
         {!d && label(t('Add a device in Devices to see its history.'))}
         <Dashboard>
           {d && card('Earphone batteries',<Buds key={key+String(d.isConnected)} address={key} connected={d.isConnected}/>)}
-          {card('Audio tests and sounds', <AudioPanel connected={!!d?.isConnected} />)}
+          {card('Audio tests and sounds', <AudioPanel address={key} key={key+String(d?.isConnected)} connected={!!d?.isConnected} />)}
 
           {d &&
             card(

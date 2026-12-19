@@ -445,6 +445,11 @@ class EarbudNativeModule : Module() {
             StudioWidget.publish(context, summary)
         }
 
+        Function("earphoneTest") { address: String, mode: String, balance: Int ->
+            stopSineTone()
+            StudioAudio.routed(context, address, mode, balance)
+        }
+
         Function("studioAudio") { mode: String ->
             stopSineTone()
             if (mode == "stop") { StudioAudio.stop(); true } else StudioAudio.play(mode)

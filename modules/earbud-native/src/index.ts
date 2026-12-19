@@ -773,3 +773,7 @@ export function publishWidget(summary:string){NativeModule?.publishWidget?.(summ
 export async function budBatteries(address:string):Promise<{label:string;percent:number}[]> {
   return await NativeModule?.budBatteries?.(address) ?? [];
 }
+
+export function earphoneTest(address:string,mode:string,balance:number){
+  return NativeModule?.earphoneTest?.(address,mode,balance) ?? false;
+}

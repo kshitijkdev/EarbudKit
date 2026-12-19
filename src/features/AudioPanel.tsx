@@ -1,8 +1,9 @@
+import {EarTests} from './EarTests';
 import React, { useEffect, useState } from 'react';
 import { AppState, Text, View, Pressable, Alert } from 'react-native';
 import { useTheme } from '../theme';
 import { studioAudio } from '../../modules/earbud-native';
-export function AudioPanel({ connected }: { connected: boolean }) {
+export function AudioPanel({ connected,address }: { connected: boolean;address:string }) {
   const {
     theme: { colors: c },
   } = useTheme();
@@ -126,29 +127,8 @@ export function AudioPanel({ connected }: { connected: boolean }) {
           }}
         />
       </View>
-      {connected && !mode && (
-        <Pressable
-          accessibilityRole="button"
-          style={{ minHeight: 48 }}
-          onPress={() =>
-            Alert.alert(
-              'Are both earbuds out of your ears?',
-              'Confirm the current audio route. Three soft pulses will play on the system output.',
-              [
-                { text: 'Cancel' },
-                {
-                  text: 'Play locator',
-                  onPress: () => {
-                    if (studioAudio('Pulse')) set('Pulse');
-                  },
-                },
-              ],
-            )
-          }
-        >
-          <Text style={{ color: c.primary }}>Find by sound</Text>
-        </Pressable>
-      )}
+      {!!mode&&<Pressable onPress={stop} accessibilityRole="button" style={{padding:16,backgroundColor:c.primary,borderRadius:18}}><Text style={{color:'white'}}>Stop audio</Text></Pressable>}
+      {connected&&<EarTests address={address} mode={mode} start={set} delay={delay}/>}
       {!mode && (
         <Pressable
           accessibilityRole="button"

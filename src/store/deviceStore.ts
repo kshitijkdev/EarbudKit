@@ -30,6 +30,7 @@ export interface TrackedDevice {
   disconnectAlertEnabled: boolean; // Alert when disconnected while in use
   breakMinutes?:number;
   chargeReminder?:boolean;
+  earNotes?:import('../features/EarTests').EarNotes;
   passport?: string;
   historyEnabled?: boolean;
   checkpoints?: DeviceLocation[];
@@ -129,6 +130,7 @@ export const useDeviceStore = create<DeviceState>()(
             true,
           breakMinutes:existing?.breakMinutes,
           chargeReminder:existing?.chargeReminder,
+          earNotes:existing?.earNotes,
           passport: existing?.passport,
           historyEnabled: existing?.historyEnabled,
           checkpoints: existing?.checkpoints,
