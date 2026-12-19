@@ -1,4 +1,7 @@
 <resources>
   <string name="app_name">EarbudKit</string>
   <string name="expo_system_ui_user_interface_style" translatable="false">automatic</string>
+  <string name="shortcut_studio">Device Studio</string>
+  <string name="shortcut_stats">Statistics</string>
+  <string name="shortcut_tools">Audio tools</string>
 </resources>

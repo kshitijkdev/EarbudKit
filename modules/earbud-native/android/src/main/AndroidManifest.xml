@@ -17,6 +17,10 @@
     <uses-feature android:name="android.hardware.bluetooth" android:required="true" />
 
     <application>
+        <receiver android:name=".StudioWidget" android:exported="false" android:label="EarbudKit">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/earbud_widget"/>
+        </receiver>
         <service
             android:name=".EarbudForegroundService"
             android:foregroundServiceType="connectedDevice"

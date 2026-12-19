@@ -1,0 +1,11 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+ <shortcut android:shortcutId="studio" android:shortcutShortLabel="@string/shortcut_studio">
+  <intent android:action="android.intent.action.VIEW" android:targetPackage="com.earbudkit.app" android:targetClass="com.earbudkit.app.MainActivity" android:data="earbudkit:///studio"/>
+ </shortcut>
+ <shortcut android:shortcutId="stats" android:shortcutShortLabel="@string/shortcut_stats">
+  <intent android:action="android.intent.action.VIEW" android:targetPackage="com.earbudkit.app" android:targetClass="com.earbudkit.app.MainActivity" android:data="earbudkit:///stats"/>
+ </shortcut>
+ <shortcut android:shortcutId="tools" android:shortcutShortLabel="@string/shortcut_tools">
+  <intent android:action="android.intent.action.VIEW" android:targetPackage="com.earbudkit.app" android:targetClass="com.earbudkit.app.MainActivity" android:data="earbudkit:///tools"/>
+ </shortcut>
+</shortcuts>

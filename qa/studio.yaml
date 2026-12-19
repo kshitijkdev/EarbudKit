@@ -1,0 +1,10 @@
+appId: com.earbudkit.app
+---
+- launchApp
+- openLink: earbudkit:///studio
+- assertVisible: Device Studio
+- assertVisible: Audio tests and sounds
+- scrollUntilVisible:
+    element: Diagnostics
+- tapOn: Refresh
+- assertVisible: Bluetooth settings

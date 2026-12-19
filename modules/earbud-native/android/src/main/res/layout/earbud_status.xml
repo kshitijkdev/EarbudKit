@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:id="@+id/panel" android:background="#F21C1C1E" android:padding="14dp"
+ android:orientation="vertical" android:gravity="center_vertical"
+ android:layout_width="match_parent" android:layout_height="match_parent">
+ <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="EarbudKit" android:textStyle="bold" android:textColor="#FF7085" android:textSize="16sp"/>
+ <TextView android:id="@+id/devices" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="4" android:ellipsize="end" android:textColor="#FFFFFF" android:textSize="16sp"/>
+ <TextView android:id="@+id/updated" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#C8C8CC" android:textSize="12sp"/>
+</LinearLayout>
