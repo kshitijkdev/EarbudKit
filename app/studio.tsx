@@ -1,3 +1,4 @@
+import { useStudioLanguage } from '../src/features/studioLanguage';
 import { Library } from '../src/features/Library';
 import { Routines } from '../src/features/Routines';
 import { AudioPanel } from '../src/features/AudioPanel';
@@ -15,6 +16,7 @@ import { clearHistory, history } from '../src/features/history';
 import { estimate, trends } from '../src/features/estimate';
 
 export default function Studio() {
+  const t = useStudioLanguage();
   const {
     theme: { colors: c },
   } = useTheme();
@@ -92,7 +94,7 @@ export default function Studio() {
         borderRadius: 24,
       })}
     >
-      {label(name)}
+      {label(t(name))}
     </Pressable>
   );
   const card = (title: string, children: React.ReactNode) => (
@@ -100,7 +102,7 @@ export default function Studio() {
       key={title}
       style={{ backgroundColor: c.surfaceContainer, padding: 18, borderRadius: 20, gap: 12 }}
     >
-      <Text style={{ color: c.onSurface, fontSize: 21, fontWeight: '700' }}>{title}</Text>
+      <Text style={{ color: c.onSurface, fontSize: 21, fontWeight: '700' }}>{t(title)}</Text>
       {children}
     </View>
   );
@@ -123,7 +125,9 @@ export default function Studio() {
     <SafeAreaView style={{ flex: 1, backgroundColor: c.background }}>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
         {button('Back', () => (router.canGoBack() ? router.back() : router.replace('/')))}
-        <Text style={{ fontSize: 32, fontWeight: '800', color: c.onSurface }}>Device Studio</Text>
+        <Text style={{ fontSize: 32, fontWeight: '800', color: c.onSurface }}>
+          {t('Device Studio')}
+        </Text>
         {Object.values(devices).map((item) => (
           <View key={item.address}>
             {button(
@@ -134,7 +138,7 @@ export default function Studio() {
             )}
           </View>
         ))}
-        {!d && label('Add a device in Devices to see its history.')}
+        {!d && label(t('Add a device in Devices to see its history.'))}
         <Dashboard>
           {card('Audio tests and sounds', <AudioPanel connected={!!d?.isConnected} />)}
 

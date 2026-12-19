@@ -1,3 +1,4 @@
+import { useStudioPreferences, useStudioLanguage } from './studioLanguage';
 import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { create } from 'zustand';
@@ -13,6 +14,9 @@ const useLayout = create<{ order: string[]; hidden: string[] }>()(
   }),
 );
 export function Dashboard({ children }: { children: React.ReactNode }) {
+  const t = useStudioLanguage();
+  const { language, intro } = useStudioPreferences();
+  const caption = (name: string) => t(name.replace(/^.*?\$/, ''));
   const [query, search] = useState('');
   const [editing, toggle] = useState(false);
   const { order, hidden } = useLayout();
@@ -31,14 +35,28 @@ export function Dashboard({ children }: { children: React.ReactNode }) {
       onPress={action}
       style={{ minHeight: 48, padding: 10, justifyContent: 'center' }}
     >
-      <Text style={{ color: c.primary, fontWeight: '700' }}>{title}</Text>
+      <Text style={{ color: c.primary, fontWeight: '700' }}>{t(title)}</Text>
     </Pressable>
   );
   return (
     <View style={{ gap: 14 }}>
+      {(editing || intro) &&
+        button('Navigation · ' + ['English', 'Español', 'हिन्दी'][language], () =>
+          useStudioPreferences.setState({ language: (language + 1) % 3 }),
+        )}
+      {intro && (
+        <View style={{ padding: 16, borderRadius: 18, backgroundColor: c.surfaceContainer }}>
+          <Text style={{ color: c.onSurface, lineHeight: 23 }}>
+            {t(
+              'Choose a device above. Try audio at low volume, then customize which cards appear. Data stays local unless you share it.',
+            )}
+          </Text>
+          {button('Done', () => useStudioPreferences.setState({ intro: false }))}
+        </View>
+      )}
       <TextInput
-        accessibilityLabel="Search dashboard"
-        placeholder="Search dashboard"
+        accessibilityLabel={t('Search dashboard')}
+        placeholder={t('Search dashboard')}
         placeholderTextColor={c.onSurfaceVariant}
         style={{
           padding: 14,
@@ -58,9 +76,7 @@ export function Dashboard({ children }: { children: React.ReactNode }) {
               key={name}
               style={{ backgroundColor: c.surfaceContainer, padding: 12, borderRadius: 16 }}
             >
-              <Text style={{ color: c.onSurface, fontWeight: '700' }}>
-                {name.replace(/^.*?\$/, '')}
-              </Text>
+              <Text style={{ color: c.onSurface, fontWeight: '700' }}>{caption(name)}</Text>
               <View style={{ flexDirection: 'row' }}>
                 {button(hidden.includes(name) ? 'Show' : 'Hide', () =>
                   useLayout.setState({
@@ -79,7 +95,8 @@ export function Dashboard({ children }: { children: React.ReactNode }) {
               </View>
             </View>
           );
-        return !hidden.includes(name) && name.toLowerCase().includes(query.trim().toLowerCase())
+        return !hidden.includes(name) &&
+          caption(name).toLowerCase().includes(query.trim().toLowerCase())
           ? cards[names.indexOf(name)]
           : null;
       })}
