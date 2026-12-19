@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
@@ -95,17 +96,22 @@ export default function ToolsScreen() {
   const [currentRssi, setCurrentRssi] = useState<number | null>(null);
 
   // Throttled RSSI scanner listener
+  const [samples,setSamples] = useState<number[]>([]);
+  const [buzz,setBuzz] = useState(false);
+  const lastSignal = useRef<number|null>(null);
+  const vibrate = useRef(false);
   const lastRssiRef = useRef<number>(0);
   useEffect(() => {
     const rssiSub = addRssiListener((event) => {
       const now = Date.now();
-      if (now - lastRssiRef.current < 250) return;
-      lastRssiRef.current = now;
-
-      if (
-        selectedAddress &&
-        (event.address.toLowerCase() === selectedAddress.toLowerCase() || event.address === 'ALL')
-      ) {
+      if (selectedAddress && event.address.toLowerCase() === selectedAddress.toLowerCase()
+        && event.rssi < 0 && event.rssi >= -127 && now-lastRssiRef.current >= 500) {
+        lastRssiRef.current = now;
+        if (vibrate.current && lastSignal.current != null && Math.abs(event.rssi-lastSignal.current)>=5) {
+          void Haptics.impactAsync(event.rssi>lastSignal.current ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light);
+        }
+        lastSignal.current = event.rssi;
+        setSamples(old=>[...old.slice(-29),event.rssi]);
         setCurrentRssi(event.rssi);
       }
     });
@@ -118,28 +124,20 @@ export default function ToolsScreen() {
     };
   }, [selectedAddress]);
 
-  // Live Proximity Radar Beacon Simulation Fallback
   useEffect(() => {
-    if (!isScanning || !selectedAddress) return;
-
-    let intervalId: ReturnType<typeof setInterval>;
-    const fallbackTimer = setTimeout(() => {
-      intervalId = setInterval(() => {
-        const now = Date.now();
-        if (now - lastRssiRef.current > 1000) {
-          const isConn = selectedDevice?.isConnected;
-          const baseRssi = isConn ? -54 : -74;
-          const variance = Math.floor(Math.random() * 9) - 4; // -4 to +4
-          setCurrentRssi(baseRssi + variance);
-        }
-      }, 1000);
+    setSamples([]);
+    setCurrentRssi(null);
+    lastRssiRef.current = 0;
+    lastSignal.current = null;
+    if (!isScanning) return;
+    const timer = setInterval(() => {
+      if (Date.now() - lastRssiRef.current > 4000) {
+        setCurrentRssi(null);
+        lastSignal.current = null;
+      }
     }, 1000);
-
-    return () => {
-      clearTimeout(fallbackTimer);
-      if (intervalId) clearInterval(intervalId);
-    };
-  }, [isScanning, selectedAddress, selectedDevice?.isConnected]);
+    return () => clearInterval(timer);
+  }, [isScanning, selectedAddress]);
 
   // Auto-capture live location when connected
   useEffect(() => {
@@ -708,6 +706,14 @@ export default function ToolsScreen() {
                 </View>
               </View>
 
+              {isScanning && <>
+                <View style={{height:56,flexDirection:'row',alignItems:'flex-end',gap:3,width:'100%'}}>
+                  {samples.map((v,i)=><View key={i} style={{flex:1,height:Math.max(2,Math.min(56,100+v)),backgroundColor:colors.primary}}/>)}
+                </View>
+                <TouchableOpacity accessibilityRole="switch" accessibilityState={{checked:buzz}} style={{minHeight:48,justifyContent:'center'}} onPress={()=>{vibrate.current=!buzz;setBuzz(!buzz)}}>
+                  <Text numberOfLines={1} style={{color:colors.onSurface}}>Signal haptics {buzz?'on':'off'} · stronger pulse when warmer</Text>
+                </TouchableOpacity>
+              </>}
               <Text style={[styles.proximityStatusText, { color: proximity.color, fontFamily: fonts.headline }]}>
                 {proximity.label}
               </Text>

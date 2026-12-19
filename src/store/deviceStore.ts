@@ -28,6 +28,9 @@ export interface TrackedDevice {
   lowBatteryThreshold: number; // Alert threshold % (default 20)
   batteryAlertSent: boolean; // Prevent repeating alert until recharged
   disconnectAlertEnabled: boolean; // Alert when disconnected while in use
+  historyEnabled?: boolean;
+  checkpoints?: DeviceLocation[];
+  delaySeconds?: number;
   lastLocation: DeviceLocation | null; // Stage 7: Last known location
   audioCodec?: string | null; // Stage 10: Active audio codec (LDAC, aptX, aptX HD, AAC, SBC, or Unknown)
   addedAt: number; // Timestamp when added
@@ -121,6 +124,9 @@ export const useDeviceStore = create<DeviceState>()(
             device.disconnectAlertEnabled ??
             existing?.disconnectAlertEnabled ??
             true,
+          historyEnabled: existing?.historyEnabled,
+          checkpoints: existing?.checkpoints,
+          delaySeconds: existing?.delaySeconds,
           lastLocation: device.lastLocation ?? existing?.lastLocation ?? null,
           audioCodec: device.audioCodec ?? existing?.audioCodec ?? null,
           addedAt: existing?.addedAt ?? Date.now(),
@@ -277,6 +283,7 @@ export const useDeviceStore = create<DeviceState>()(
               [addr]: {
                 ...device,
                 lastLocation: location,
+                checkpoints: device.historyEnabled ? [location,...(device.checkpoints ?? [])].slice(0,10) : [],
               },
             },
           };
@@ -323,7 +330,14 @@ export const useDeviceStore = create<DeviceState>()(
 
         // Fire disconnect alert if device dropped while phone was in active use
         if (wasConnected && !isConnected && device.disconnectAlertEnabled && isScreenOn) {
-          sendDisconnectAlert(device.nickname, device.lastLocation?.addressText);
+          const notify = () => sendDisconnectAlert(device.nickname, device.lastLocation?.addressText);
+          if (device.delaySeconds) {
+            const stamp = get().trackedDevices[addr]?.lastDisconnectedAt;
+            setTimeout(() => {
+              const latest = get().trackedDevices[addr];
+              if (latest?.disconnectAlertEnabled && !latest.isConnected && latest.lastDisconnectedAt === stamp) void notify();
+            },device.delaySeconds*1000);
+          } else void notify();
         }
       },
 

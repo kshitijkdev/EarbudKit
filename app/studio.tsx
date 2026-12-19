@@ -19,6 +19,7 @@ export default function Studio(){
   const [selected,select] = useState('');
   const d = devices[selected] ?? devices[active ?? ''] ?? Object.values(devices)[0];
   const key = d?.address ?? '';
+  const patch = (changes:Partial<typeof d>)=>useDeviceStore.setState(s=>({trackedDevices:{...s.trackedDevices,[key]:{...d,...changes}}}));
   const stats = useStatsStore(s=>s.stats[key]);
   const [,refresh] = useState(0);
   const [expandedLibrary,openLibrary]=useState(false);
@@ -71,6 +72,12 @@ export default function Studio(){
         </>)}
         {card('Sound library',expandedLibrary?<><Library key={key} address={key}/>{button('Close library',()=>openLibrary(false))}</>:button('Browse and share presets',()=>openLibrary(true)))}
         {card('Connection routines',<Routines key={key} device={key} online={d.isConnected}/>)}
+        {card('Last seen',<>
+          {label('Phone location at capture time. Accuracy varies.')}
+          {button('Disconnect alert delay · '+(d.delaySeconds??0)+'s',()=>patch({delaySeconds:((d.delaySeconds??0)+15)%75}))}
+          {button(d.historyEnabled?'Disable and clear history':'Keep last 10 locations locally',()=>patch({historyEnabled:!d.historyEnabled,checkpoints:[]}))}
+          {(d.historyEnabled?d.checkpoints:d.lastLocation?[d.lastLocation]:[])?.map((loc,i)=><View key={i}>{label(new Date(loc.timestamp).toLocaleString()+' · '+(loc.addressText||loc.latitude.toFixed(4)+', '+loc.longitude.toFixed(4))+(loc.accuracy!=null?' ±'+Math.round(loc.accuracy)+' m':''))}</View>)}
+        </>)}
         {card('Timeline',<>
           {rows?.length?rows.slice(expanded?-100:-5).reverse().map((r,i)=><View key={i}>{label(new Date(r.at).toLocaleString()+' · '+(r.level==null?r.kind:r.level+'%'))}</View>):label(rows?'Waiting for a connection or battery change':'Storage unavailable')}
           {button(expanded?'Show less':'Show up to 100',()=>toggle(!expanded))}
